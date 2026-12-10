@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Panel Staf – Prodi BKI STAIFA</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div id="memuat" class="min-vh-100 d-flex align-items-center justify-content-center text-muted">
+    <div class="spinner-border spinner-border-sm me-2"></div> Memeriksa sesi…
+  </div>
+
+  <div id="isi" class="d-none">
+    <nav class="navbar navbar-dark bg-bki sticky-top shadow-sm">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="panel.html">
+          <img src="assets/logo.png" alt="Logo STAIFA" class="logo" onerror="this.style.display='none'">
+          <span class="lh-sm"><strong>Panel Staf</strong><br><small class="fw-normal opacity-75">Prodi BKI STAIFA</small></span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+          <a href="index.html" class="btn btn-outline-light btn-sm d-none d-sm-inline-block"><i class="bi bi-globe"></i> Situs</a>
+          <button class="btn btn-warning btn-sm" onclick="AUTH.keluar()"><i class="bi bi-box-arrow-right me-1"></i> Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero text-white">
+      <div class="container py-4">
+        <p class="mb-1 opacity-75" id="salam">Selamat datang,</p>
+        <h1 class="h3 fw-bold mb-1" id="namaPengguna">-</h1>
+        <span class="badge bg-warning text-dark text-capitalize" id="peranPengguna">-</span>
+      </div>
+    </header>
+
+    <main class="container py-4 konten-naik">
+      <h5 class="fw-bold mb-3">Menu Staf</h5>
+      <div class="row g-3 mb-5" id="menuStaf"><!-- diisi skrip --></div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+              <h6 class="fw-bold mb-3"><i class="bi bi-key me-1"></i> Ganti Kata Sandi</h6>
+              <div class="alert small d-none" id="pesanSandi"></div>
+              <form id="formSandi">
+                <input type="text" autocomplete="username" class="d-none" id="usernameTersembunyi">
+                <div class="mb-2"><input type="password" class="form-control" id="sandiLama" placeholder="Kata sandi lama" autocomplete="current-password" required></div>
+                <div class="mb-2"><input type="password" class="form-control" id="sandiBaru" placeholder="Kata sandi baru (min. 8 karakter)" autocomplete="new-password" minlength="8" required></div>
+                <div class="mb-3"><input type="password" class="form-control" id="sandiUlang" placeholder="Ulangi kata sandi baru" autocomplete="new-password" required></div>
+                <button class="btn btn-bki btn-sm" type="submit" id="tombolSandi">Simpan Kata Sandi</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Menu staf. "peran" = siapa yang boleh melihat. Ubah "aktif" jadi true saat halamannya sudah dibuat.
+    const MENU_STAF = [
+      { nama: "Data Mahasiswa",  ikon: "bi-people",          link: "mahasiswa.html", peran: ["admin", "kaprodi"],          aktif: false,
+        ket: "Data induk mahasiswa per angkatan dan status." },
+      { nama: "Kartu Bimbingan", ikon: "bi-person-video3",   link: "bimbingan.html", peran: ["admin", "kaprodi", "dosen"], aktif: false,
+        ket: "Catat dan pantau konsultasi skripsi mahasiswa." },
+      { nama: "Rekap Kaprodi",   ikon: "bi-bar-chart-line",  link: "rekap.html",     peran: ["admin", "kaprodi"],          aktif: false,
+        ket: "Ringkasan judul, surat, jadwal, dan bimbingan." },
+      { nama: "Database (Google Sheets)", ikon: "bi-table", link: CONFIG.linkSheet || "", peran: ["admin", "kaprodi"], aktif: !!CONFIG.linkSheet,
+        ket: "Buka spreadsheet untuk memproses judul, surat, jadwal, dan arsip.", baru: true }
+    ];
+
+    function aman(t) { const d = document.createElement("div"); d.textContent = t ?? ""; return d.innerHTML; }
+
+    (async () => {
+      let p;
+      try { p = await AUTH.wajib(); }
+      catch (err) {
+        document.getElementById("memuat").innerHTML = `<div class="alert alert-danger">${aman(err.message)}</div>`;
+        return;
+      }
+      document.getElementById("memuat").classList.add("d-none");
+      document.getElementById("isi").classList.remove("d-none");
+      document.getElementById("namaPengguna").textContent = p.nama;
+      document.getElementById("peranPengguna").textContent = p.peran;
+      document.getElementById("usernameTersembunyi").value = p.username;
+      const jam = new Date().getHours();
+      document.getElementById("salam").textContent =
+        (jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam") + ",";
+
+      document.getElementById("menuStaf").innerHTML = MENU_STAF.filter(m => m.peran.includes(p.peran)).map(m => `
+        <div class="col-sm-6 col-lg-3">
+          <div class="card modul-card p-3 ${m.aktif ? "" : "nonaktif"}">
+            <div class="ikon-modul mb-2"><i class="bi ${m.ikon}"></i></div>
+            <h6 class="fw-bold">${aman(m.nama)}</h6>
+            <p class="small text-muted flex-grow-1">${aman(m.ket)}</p>
+            ${m.aktif
+              ? `<a href="${aman(m.link)}" ${m.baru ? 'target="_blank" rel="noopener"' : ""} class="btn btn-bki btn-sm align-self-start">Buka <i class="bi bi-arrow-right"></i></a>`
+              : `<span class="badge text-bg-secondary align-self-start">Segera hadir</span>`}
+          </div>
+        </div>`).join("");
+    })();
+
+    document.getElementById("formSandi").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pesan = document.getElementById("pesanSandi");
+      const tombol = document.getElementById("tombolSandi");
+      const lama = document.getElementById("sandiLama").value;
+      const baru = document.getElementById("sandiBaru").value;
+      const ulang = document.getElementById("sandiUlang").value;
+      const tampil = (teks, ok) => { pesan.className = "alert small alert-" + (ok ? "success" : "danger"); pesan.textContent = teks; };
+
+      if (baru.length < 8) return tampil("Kata sandi baru minimal 8 karakter.");
+      if (baru !== ulang) return tampil("Ulangan kata sandi baru tidak sama.");
+      tombol.disabled = true;
+      try {
+        await AUTH.api("gantiSandi", { lama, baru });
+        tampil("Kata sandi berhasil diganti.", true);
+        e.target.reset();
+      } catch (err) { tampil(err.message); }
+      tombol.disabled = false;
+    });
+  </script>
+</body>
+</html>
