@@ -1,0 +1,89 @@
+/* =========================================
+   Website Administrasi Prodi BKI – STAIFA
+   Warna utama: hijau tua & emas
+   ========================================= */
+:root {
+  --bki: #0f5132;        /* hijau tua */
+  --bki-dark: #0a3622;   /* hijau lebih gelap */
+  --bki-light: #e8f3ec;  /* hijau muda untuk latar ikon */
+  --emas: #f4b400;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #1f2a24;
+  scroll-behavior: smooth;
+}
+
+.bg-bki      { background-color: var(--bki) !important; }
+.bg-bki-dark { background-color: var(--bki-dark) !important; }
+.text-bki    { color: var(--bki) !important; }
+
+.navbar .logo { height: 42px; width: auto; }
+
+/* Hero */
+.hero {
+  background:
+    linear-gradient(135deg, rgba(10,54,34,.95), rgba(15,81,50,.88)),
+    radial-gradient(circle at 80% 20%, #1b7a4c 0, transparent 50%);
+  padding-bottom: 4rem;
+}
+
+/* Kartu statistik menumpuk di bawah hero */
+.stats-wrap { margin-top: -2.5rem; position: relative; z-index: 2; }
+.stat-card {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.08);
+}
+.stat-card .angka { font-size: 1.6rem; font-weight: 700; color: var(--bki); }
+
+/* Kartu modul layanan */
+.modul-card {
+  border: 1px solid #e3ebe6;
+  border-radius: 16px;
+  transition: transform .15s ease, box-shadow .15s ease;
+  height: 100%;
+}
+.modul-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(15,81,50,.12);
+}
+.modul-card.nonaktif { opacity: .6; }
+.modul-card.nonaktif:hover { transform: none; box-shadow: none; }
+
+.ikon-modul {
+  width: 54px; height: 54px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 1.5rem;
+  background: var(--bki-light);
+  color: var(--bki);
+}
+
+.btn-bki { background: var(--bki); color: #fff; }
+.btn-bki:hover { background: var(--bki-dark); color: #fff; }
+
+/* Pengumuman */
+.pengumuman-card {
+  border: 0;
+  border-left: 4px solid var(--emas);
+  border-radius: 10px;
+}
+
+/* Halaman modul */
+.konten-naik { margin-top: -1.5rem; position: relative; z-index: 2; }
+.nomor-bagian {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bki); color: #fff; font-size: .85rem; margin-right: .4rem;
+}
+.nav-pills .nav-link { color: var(--bki); background: #fff; border: 1px solid #d6e4db; }
+.nav-pills .nav-link.active { background: var(--bki); color: #fff; }
+.form-control:focus, .form-select:focus { border-color: #2d8a5c; box-shadow: 0 0 0 .2rem rgba(15,81,50,.15); }
+
+/* Pilihan jenis surat */
+.pilih-jenis { border: 1px solid #d6e4db; background: #fff; border-radius: 12px; color: #1f2a24; }
+.pilih-jenis i { color: var(--bki); }
+.btn-check:checked + .pilih-jenis { border-color: var(--bki); background: var(--bki-light); box-shadow: 0 0 0 .15rem rgba(15,81,50,.25); }
+.pilih-jenis:hover { border-color: #2d8a5c; }
