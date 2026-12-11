@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Data Mahasiswa – Panel Staf Prodi BKI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div id="memuat" class="min-vh-100 d-flex align-items-center justify-content-center text-muted">
+    <div class="spinner-border spinner-border-sm me-2"></div> Memeriksa sesi…
+  </div>
+
+  <div id="isi" class="d-none">
+    <nav class="navbar navbar-dark bg-bki sticky-top shadow-sm">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="panel.html">
+          <img src="assets/logo.png" alt="Logo STAIFA" class="logo" onerror="this.style.display='none'">
+          <span class="lh-sm"><strong>Panel Staf</strong><br><small class="fw-normal opacity-75" id="infoPengguna">-</small></span>
+        </a>
+        <div class="d-flex gap-2">
+          <a href="panel.html" class="btn btn-outline-light btn-sm"><i class="bi bi-grid"></i> Panel</a>
+          <button class="btn btn-warning btn-sm" onclick="AUTH.keluar()"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero text-white">
+      <div class="container py-4 d-flex flex-wrap justify-content-between align-items-end gap-2">
+        <div>
+          <h1 class="h3 fw-bold mb-1"><i class="bi bi-people me-2"></i>Data Mahasiswa</h1>
+          <p class="opacity-75 mb-0">Data induk mahasiswa Prodi Bimbingan dan Konseling Islam.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-warning fw-semibold" id="tombolTambah"><i class="bi bi-person-plus me-1"></i> Tambah</button>
+          <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalImpor"><i class="bi bi-upload me-1"></i> Impor</button>
+          <button class="btn btn-outline-light" id="tombolEkspor"><i class="bi bi-download me-1"></i> Ekspor CSV</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4 konten-naik">
+      <!-- Ringkasan -->
+      <div class="row g-3 mb-4" id="ringkasan"></div>
+
+      <!-- Filter -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-3">
+          <div class="row g-2">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="search" class="form-control" id="cari" placeholder="Cari NIM, nama, atau dosen PA…">
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <select class="form-select" id="filterAngkatan"><option value="">Semua angkatan</option></select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select class="form-select" id="filterStatus">
+                <option value="">Semua status</option>
+                <option>Aktif</option><option>Cuti</option><option>Non-aktif</option><option>Lulus</option><option>Keluar</option>
+              </select>
+            </div>
+            <div class="col-md-1 d-grid">
+              <button class="btn btn-outline-secondary" id="tombolMuatUlang" title="Muat ulang data"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel -->
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 tabel-mhs">
+            <thead class="table-light">
+              <tr><th>NIM</th><th>Nama</th><th>Angkatan</th><th>L/P</th><th>Status</th><th>Dosen PA</th><th>WA</th><th class="text-end">Aksi</th></tr>
+            </thead>
+            <tbody id="isiTabel">
+              <tr><td colspan="8" class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2"></div> Memuat data…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <small class="text-muted" id="infoHalaman"></small>
+          <div class="btn-group btn-group-sm" id="navHalaman"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== MODAL TAMBAH / EDIT ===== -->
+  <div class="modal fade" id="modalForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <form class="modal-content" id="formMhs" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="judulForm">Tambah Mahasiswa</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger small d-none" id="galatForm"></div>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">NIM *</label>
+              <input class="form-control" name="nim" inputmode="numeric" pattern="[0-9]{5,20}" required>
+              <div class="invalid-feedback">NIM angka 5–20 digit.</div></div>
+            <div class="col-md-8"><label class="form-label">Nama Lengkap *</label>
+              <input class="form-control" name="nama" required><div class="invalid-feedback">Nama wajib diisi.</div></div>
+            <div class="col-md-4"><label class="form-label">Angkatan *</label>
+              <input class="form-control" name="angkatan" inputmode="numeric" pattern="(19|20)[0-9]{2}" placeholder="2023" required>
+              <div class="invalid-feedback">Tahun 4 digit, contoh 2023.</div></div>
+            <div class="col-md-4"><label class="form-label">Jenis Kelamin</label>
+              <select class="form-select" name="jenis_kelamin"><option value="">-</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+            <div class="col-md-4"><label class="form-label">Status *</label>
+              <select class="form-select" name="status" required>
+                <option>Aktif</option><option>Cuti</option><option>Non-aktif</option><option>Lulus</option><option>Keluar</option></select></div>
+            <div class="col-md-6"><label class="form-label">Tempat Lahir</label><input class="form-control" name="tempat_lahir"></div>
+            <div class="col-md-6"><label class="form-label">Tanggal Lahir</label><input type="date" class="form-control" name="tanggal_lahir"></div>
+            <div class="col-md-6"><label class="form-label">No. WhatsApp</label>
+              <input type="tel" class="form-control" name="hp" pattern="[0-9+\- ]{9,20}" placeholder="08xxxxxxxxxx">
+              <div class="invalid-feedback">Nomor tidak valid.</div></div>
+            <div class="col-md-6"><label class="form-label">Email</label>
+              <input type="email" class="form-control" name="email"><div class="invalid-feedback">Email tidak valid.</div></div>
+            <div class="col-12"><label class="form-label">Alamat</label><textarea class="form-control" name="alamat" rows="2"></textarea></div>
+            <div class="col-md-6"><label class="form-label">Nama Orang Tua/Wali</label><input class="form-control" name="nama_ortu"></div>
+            <div class="col-md-6"><label class="form-label">Dosen Pembimbing Akademik</label><input class="form-control" name="pembimbing_akademik"></div>
+            <div class="col-md-6"><label class="form-label">Tanggal Lulus</label><input type="date" class="form-control" name="tanggal_lulus"></div>
+            <div class="col-12"><label class="form-label">Catatan</label><textarea class="form-control" name="catatan" rows="2"></textarea></div>
+          </div>
+          <div class="small text-muted mt-3" id="infoDiperbarui"></div>
+        </div>
+        <div class="modal-footer">
+          <div class="me-auto d-flex gap-2">
+            <button type="button" class="btn btn-outline-danger d-none" id="tombolHapus"><i class="bi bi-trash me-1"></i> Hapus</button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="tombolResetAkun" title="Hapus akun login agar mahasiswa bisa aktivasi ulang"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset Akun Login</button>
+          </div>
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-bki" id="tombolSimpan"><i class="bi bi-save me-1"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL IMPOR ===== -->
+  <div class="modal fade" id="modalImpor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Impor dari Excel / Google Sheets</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small mb-2">Salin (Ctrl+C) data dari Excel/Sheets lalu tempel (Ctrl+V) di kotak bawah. Urutan kolom:</p>
+          <p class="small"><code>NIM | Nama | Angkatan | L/P | No. WA | Status</code><br>
+            <span class="text-muted">Kolom L/P, No. WA, dan Status boleh kosong (status kosong = Aktif). Baris judul akan dilewati otomatis.</span></p>
+          <textarea class="form-control font-monospace small" id="teksImpor" rows="9" placeholder="202301001&#9;Ahmad Fauzi&#9;2023&#9;L&#9;081234567890&#9;Aktif"></textarea>
+          <div class="small mt-2" id="pratinjauImpor"></div>
+          <div class="small mt-2" id="hasilImpor"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn btn-bki" id="tombolImpor" disabled><i class="bi bi-upload me-1"></i> Impor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/mahasiswa.js"></script>
+</body>
+</html>

@@ -67,7 +67,7 @@
   <script>
     // Menu staf. "peran" = siapa yang boleh melihat. Ubah "aktif" jadi true saat halamannya sudah dibuat.
     const MENU_STAF = [
-      { nama: "Data Mahasiswa",  ikon: "bi-people",          link: "mahasiswa.html", peran: ["admin", "kaprodi"],          aktif: false,
+      { nama: "Data Mahasiswa",  ikon: "bi-people",          link: "mahasiswa.html", peran: ["admin", "kaprodi"],          aktif: true,
         ket: "Data induk mahasiswa per angkatan dan status." },
       { nama: "Kartu Bimbingan", ikon: "bi-person-video3",   link: "bimbingan.html", peran: ["admin", "kaprodi", "dosen"], aktif: false,
         ket: "Catat dan pantau konsultasi skripsi mahasiswa." },
@@ -81,7 +81,7 @@
 
     (async () => {
       let p;
-      try { p = await AUTH.wajib(); }
+      try { p = await AUTH.wajib(["admin", "kaprodi", "dosen"]); }
       catch (err) {
         document.getElementById("memuat").innerHTML = `<div class="alert alert-danger">${aman(err.message)}</div>`;
         return;

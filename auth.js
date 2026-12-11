@@ -7,6 +7,7 @@
 
 const AUTH = {
   KUNCI: "sesiProdiBKI",
+  HALAMAN_MASUK: "masuk.html",   // halaman mahasiswa mengganti ini menjadi "masuk-mahasiswa.html"
 
   ambil() {
     try {
@@ -30,7 +31,7 @@ const AUTH = {
 
   keHalamanMasuk() {
     const halaman = location.pathname.split("/").pop() || "panel.html";
-    location.href = "masuk.html?kembali=" + encodeURIComponent(halaman);
+    location.href = this.HALAMAN_MASUK + "?kembali=" + encodeURIComponent(halaman);
   },
 
   // Memanggil Apps Script dengan token sesi
@@ -58,7 +59,7 @@ const AUTH = {
     if (peranDiizinkan && !peranDiizinkan.includes(pengguna.peran)) {
       document.body.innerHTML = `<div class="container py-5 text-center">
         <h4>Akses ditolak</h4><p>Halaman ini tidak tersedia untuk peran Anda.</p>
-        <a href="panel.html" class="btn btn-success">Kembali ke Panel</a></div>`;
+        <a href="${pengguna.peran === "mahasiswa" ? "mahasiswa-saya.html" : "panel.html"}" class="btn btn-success">Kembali</a></div>`;
       return new Promise(() => {});
     }
     return pengguna;
@@ -67,6 +68,6 @@ const AUTH = {
   async keluar() {
     try { await this.api("keluar"); } catch (e) {}
     this.hapus();
-    location.href = "masuk.html";
+    location.href = this.HALAMAN_MASUK;
   }
 };

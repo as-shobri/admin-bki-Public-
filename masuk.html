@@ -58,7 +58,8 @@
       return /^[a-z0-9-]+\.html$/i.test(k) && k !== "masuk.html" ? k : "panel.html";
     }
 
-    if (AUTH.ambil()) location.replace(tujuanKembali());
+    const sesiAda = AUTH.ambil();
+    if (sesiAda) location.replace(sesiAda.pengguna.peran === "mahasiswa" ? "mahasiswa-saya.html" : tujuanKembali());
 
     document.getElementById("lihatSandi").addEventListener("click", () => {
       const el = document.getElementById("password");
