@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Rekap Kaprodi – Panel Staf Prodi BKI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <style>
+    /* Grafik batang sederhana (tanpa pustaka tambahan) */
+    .viz { --bar: #0f5132; --bar-muda: #8fbfa3; --grid: #e6ece8; --teks2: #5b6b62; }
+    .baris-bar { display: grid; grid-template-columns: minmax(110px, 38%) 1fr 3.2rem; align-items: center; gap: .6rem; margin-bottom: .45rem; font-size: .85rem; }
+    .baris-bar .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1f2a24; }
+    .baris-bar .lintasan { height: 14px; background: var(--grid); border-radius: 0 4px 4px 0; }
+    .baris-bar .isi { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; transition: filter .15s; }
+    .baris-bar:hover .isi { filter: brightness(1.25); }
+    .baris-bar .nilai { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .kolom-wrap { display: flex; align-items: flex-end; gap: 4px; height: 150px; border-bottom: 1px solid var(--grid); padding-top: 18px; }
+    .kolom { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+    .kolom .batang { width: 70%; max-width: 28px; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .kolom:hover .batang { filter: brightness(1.25); }
+    .kolom .angka-atas { font-size: .7rem; color: var(--teks2); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+    .label-kolom { display: flex; gap: 4px; }
+    .label-kolom span { flex: 1; text-align: center; font-size: .68rem; color: var(--teks2); }
+    .stat-card .ket { font-size: .75rem; color: #5b6b62; }
+    .tindakan a { text-decoration: none; }
+    @media print {
+      .card { break-inside: avoid; }
+      .kolom .batang, .baris-bar .isi { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .baris-bar .lintasan { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="bg-light">
+  <div id="memuat" class="min-vh-100 d-flex align-items-center justify-content-center text-muted no-print">
+    <div class="spinner-border spinner-border-sm me-2"></div> Menyusun rekap…
+  </div>
+
+  <div id="isi" class="d-none viz">
+    <nav class="navbar navbar-dark bg-bki sticky-top shadow-sm no-print">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="panel.html">
+          <img src="assets/logo.png" alt="Logo STAIFA" class="logo" onerror="this.style.display='none'">
+          <span class="lh-sm"><strong>Panel Staf</strong><br><small class="fw-normal opacity-75" id="infoPengguna">-</small></span>
+        </a>
+        <div class="d-flex gap-2">
+          <a href="panel.html" class="btn btn-outline-light btn-sm"><i class="bi bi-grid"></i> Panel</a>
+          <button class="btn btn-warning btn-sm" onclick="AUTH.keluar()"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero text-white no-print">
+      <div class="container py-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <h1 class="h3 fw-bold mb-1"><i class="bi bi-bar-chart-line me-2"></i>Rekap Kaprodi</h1>
+          <p class="opacity-75 mb-0">Ringkasan layanan Prodi BKI · data per <span id="waktuData">-</span></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <select class="form-select form-select-sm w-auto" id="periode" aria-label="Periode">
+            <option value="30">30 hari terakhir</option>
+            <option value="90">3 bulan terakhir</option>
+            <option value="tahun" selected>Tahun ini</option>
+            <option value="semua">Semua waktu</option>
+          </select>
+          <button class="btn btn-outline-light btn-sm" id="tombolMuat"><i class="bi bi-arrow-clockwise"></i></button>
+          <button class="btn btn-warning btn-sm fw-semibold" onclick="window.print()"><i class="bi bi-printer me-1"></i> Cetak</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="only-print text-center mb-3">
+      <h5 class="fw-bold mb-0">REKAP LAYANAN PROGRAM STUDI BKI</h5>
+      <div>STAI Al Falah Pamekasan · <span id="periodeCetak"></span></div>
+    </div>
+
+    <main class="container py-4 konten-naik">
+      <!-- Angka utama -->
+      <div class="row g-3 mb-4" id="kpi"></div>
+
+      <div class="row g-4">
+        <!-- Perlu tindakan -->
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+              <h6 class="fw-bold mb-3"><i class="bi bi-exclamation-circle me-1 text-danger"></i> Perlu Tindakan</h6>
+              <ul class="list-group list-group-flush tindakan" id="tindakan"></ul>
+            </div>
+          </div>
+        </div>
+        <!-- Judul per bulan -->
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+              <h6 class="fw-bold mb-1">Pengajuan Judul per Bulan</h6>
+              <p class="small text-muted mb-3">12 bulan terakhir</p>
+              <div id="grafikJudul"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+            <h6 class="fw-bold mb-1">Mahasiswa Aktif per Angkatan</h6>
+            <p class="small text-muted mb-3">Status saat ini</p>
+            <div id="grafikAngkatan"></div>
+          </div></div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+            <h6 class="fw-bold mb-1">Permohonan Surat per Jenis</h6>
+            <p class="small text-muted mb-3" id="ketPeriode1">-</p>
+            <div id="grafikSurat"></div>
+          </div></div>
+        </div>
+        <div class="col-md-12 col-lg-4">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+            <h6 class="fw-bold mb-1">Bimbingan Dikonfirmasi per Dosen</h6>
+            <p class="small text-muted mb-3" id="ketPeriode2">-</p>
+            <div id="grafikDosen"></div>
+          </div></div>
+        </div>
+
+        <!-- Mahasiswa perlu perhatian -->
+        <div class="col-12">
+          <div class="card border-0 shadow-sm"><div class="card-body p-4">
+            <h6 class="fw-bold mb-1">Mahasiswa Skripsi Perlu Perhatian</h6>
+            <p class="small text-muted mb-3">Judul sudah disetujui, tetapi tidak ada bimbingan dikonfirmasi dalam 30 hari terakhir.</p>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0 small tabel-mhs">
+                <thead class="table-light"><tr><th>NIM</th><th>Nama</th><th>Pembimbing</th><th>Judul disetujui</th><th>Bimbingan terakhir</th><th class="text-center">Total bimbingan</th></tr></thead>
+                <tbody id="isiPerhatian"></tbody>
+              </table>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/rekap.js"></script>
+</body>
+</html>
