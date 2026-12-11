@@ -1,15 +1,15 @@
 const CONFIG = {
   // ✏️ 1. URL Apps Script (berakhiran /exec), di antara tanda kutip
-  API_URL: "TEMPEL_URL_EXEC_DI_SINI",
+  API_URL: "https://script.google.com/macros/s/AKfycbw503kwmZ4rQQYkkSSGftSbOR_mjZNSI7Xy_wwGMY634EyESm85bQuiz9eKFLLBOChAwQ/exec",
 
   // ✏️ 2. Link spreadsheet Database Prodi BKI (boleh dikosongkan: "")
-  linkSheet: "",
+  linkSheet: "https://docs.google.com/spreadsheets/d/1zIWozs49zECSHUgEDlEpEGIuYkXb4r3Ul10oiblp_wU/edit?usp=sharing",
 
   // ✏️ 3. Kontak prodi
   kontak: {
-    alamat: "Jl. ... Sumber Gayam, Kadur, Pamekasan",
-    email: "bki@staifa.ac.id",
-    wa: "08xx-xxxx-xxxx"
+    alamat: "Jl. Sumber Gayam, Kadur, Kec. Kadur, Kab. Pamekasan",
+    email: "bki.staifapamekasan2026@gmail.com",
+    wa: "0878-6382-6963"
   },
 
   modul: [
