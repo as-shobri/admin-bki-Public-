@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Bimbingan Skripsi – Panel Staf Prodi BKI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div id="memuat" class="min-vh-100 d-flex align-items-center justify-content-center text-muted">
+    <div class="spinner-border spinner-border-sm me-2"></div> Memeriksa sesi…
+  </div>
+
+  <div id="isi" class="d-none">
+    <nav class="navbar navbar-dark bg-bki sticky-top shadow-sm">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="panel.html">
+          <img src="assets/logo.png" alt="Logo STAIFA" class="logo" onerror="this.style.display='none'">
+          <span class="lh-sm"><strong>Panel Staf</strong><br><small class="fw-normal opacity-75" id="infoPengguna">-</small></span>
+        </a>
+        <div class="d-flex gap-2">
+          <a href="panel.html" class="btn btn-outline-light btn-sm"><i class="bi bi-grid"></i> Panel</a>
+          <button class="btn btn-warning btn-sm" onclick="AUTH.keluar()"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero text-white">
+      <div class="container py-4 d-flex flex-wrap justify-content-between align-items-end gap-2">
+        <div>
+          <h1 class="h3 fw-bold mb-1"><i class="bi bi-person-video3 me-2"></i>Bimbingan Skripsi</h1>
+          <p class="opacity-75 mb-0" id="subjudul">Tanggapi catatan bimbingan mahasiswa.</p>
+        </div>
+        <button class="btn btn-warning fw-semibold d-none" id="tombolCatat"><i class="bi bi-plus-circle me-1"></i> Catat Bimbingan</button>
+      </div>
+    </header>
+
+    <main class="container py-4 konten-naik">
+      <ul class="nav nav-pills mb-3 gap-2" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabTanggapi" type="button">
+          Perlu Ditanggapi <span class="badge bg-danger ms-1" id="jumlahMenunggu">0</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRekap" type="button">Rekap per Mahasiswa</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabSemua" type="button">Semua Catatan</button></li>
+      </ul>
+
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tabTanggapi"><div id="daftarMenunggu"></div></div>
+
+        <div class="tab-pane fade" id="tabRekap">
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small tabel-mhs">
+                <thead class="table-light"><tr><th>NIM</th><th>Nama</th><th>Pembimbing</th><th class="text-center">Dikonfirmasi</th>
+                  <th class="text-center">Menunggu</th><th>Terakhir</th><th></th></tr></thead>
+                <tbody id="isiRekap"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabSemua">
+          <div class="card border-0 shadow-sm mb-3"><div class="card-body p-3">
+            <input type="search" class="form-control" id="cari" placeholder="Cari NIM, nama mahasiswa, dosen, atau bab…">
+          </div></div>
+          <div id="daftarSemua"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== MODAL TANGGAPI ===== -->
+  <div class="modal fade" id="modalTanggapi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="formTanggapi">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Tanggapi Bimbingan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body">
+          <div class="bg-light rounded p-3 small mb-3" id="ringkasanTanggapi"></div>
+          <div class="alert alert-danger small d-none" id="galatTanggapi"></div>
+          <label class="form-label">Keputusan *</label>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <input type="radio" class="btn-check" name="status" id="stK" value="Dikonfirmasi" checked>
+            <label class="btn btn-outline-success btn-sm" for="stK"><i class="bi bi-check2"></i> Konfirmasi</label>
+            <input type="radio" class="btn-check" name="status" id="stR" value="Revisi">
+            <label class="btn btn-outline-info btn-sm" for="stR"><i class="bi bi-pencil"></i> Revisi catatan</label>
+            <input type="radio" class="btn-check" name="status" id="stT" value="Ditolak">
+            <label class="btn btn-outline-danger btn-sm" for="stT"><i class="bi bi-x"></i> Tolak (tidak terjadi)</label>
+          </div>
+          <label class="form-label">Catatan dosen</label>
+          <textarea class="form-control mb-3" name="catatan_dosen" rows="3" maxlength="1000"></textarea>
+          <label class="form-label">Tindak lanjut / target berikutnya</label>
+          <input class="form-control" name="tindak_lanjut" maxlength="500" placeholder="Contoh: Perbaiki rumusan masalah, lanjut BAB III">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-bki" id="tombolTanggapi">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL CATAT (DOSEN) ===== -->
+  <div class="modal fade" id="modalCatat" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="formCatat" novalidate>
+        <div class="modal-header"><h5 class="modal-title fw-bold">Catat Bimbingan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body">
+          <div class="alert alert-danger small d-none" id="galatCatat"></div>
+          <div class="mb-2"><label class="form-label">Mahasiswa *</label>
+            <input class="form-control" name="cariMhs" list="daftarMhs" placeholder="Ketik nama atau NIM…" required>
+            <datalist id="daftarMhs"></datalist></div>
+          <div class="mb-2"><label class="form-label">Tanggal *</label><input type="date" class="form-control" name="tanggal" required></div>
+          <div class="mb-2"><label class="form-label">Bab / Topik *</label><input class="form-control" name="bab" maxlength="150" required></div>
+          <div class="mb-2"><label class="form-label">Ringkasan *</label><textarea class="form-control" name="ringkasan" rows="3" maxlength="1500" required></textarea></div>
+          <div class="mb-2"><label class="form-label">Catatan dosen</label><textarea class="form-control" name="catatan_dosen" rows="2" maxlength="1000"></textarea></div>
+          <div><label class="form-label">Tindak lanjut</label><input class="form-control" name="tindak_lanjut" maxlength="500"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-bki" id="tombolCatatSimpan">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/bimbingan.js"></script>
+</body>
+</html>
