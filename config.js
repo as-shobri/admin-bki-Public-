@@ -21,7 +21,7 @@ const CONFIG = {
       ket: "Jadwal seminar proposal dan sidang munaqasyah." },
     { id: "arsip",     nama: "Arsip Dokumen",           ikon: "bi-folder2-open",   link: "arsip.html",     aktif: true,
       ket: "SK, kalender akademik, panduan, dan formulir." },
-    { id: "bimbingan", nama: "Kartu Bimbingan",         ikon: "bi-person-video3",  link: "bimbingan.html", aktif: false,
+    { id: "bimbingan", nama: "Kartu Bimbingan",         ikon: "bi-person-video3",  link: "bimbingan-saya.html", aktif: true,
       ket: "Catatan konsultasi skripsi dengan dosen pembimbing." }
   ],
 
