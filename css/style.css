@@ -87,3 +87,24 @@ body {
 .pilih-jenis i { color: var(--bki); }
 .btn-check:checked + .pilih-jenis { border-color: var(--bki); background: var(--bki-light); box-shadow: 0 0 0 .15rem rgba(15,81,50,.25); }
 .pilih-jenis:hover { border-color: #2d8a5c; }
+
+/* Jadwal */
+.kartu-jadwal { border-left: 4px solid var(--bki) !important; border-radius: 10px; }
+.only-print { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  .only-print { display: block !important; }
+  body { background: #fff !important; }
+  .konten-naik { margin-top: 0; }
+  .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+  .blok-tanggal { break-inside: avoid-page; }
+}
+
+/* Arsip */
+.kartu-arsip { border-radius: 12px; transition: transform .15s ease; }
+.kartu-arsip:hover { transform: translateY(-3px); }
+.min-w-0 { min-width: 0; }
+
+/* Tabel staf */
+.tabel-mhs th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5b6b62; white-space: nowrap; }
+.tabel-mhs td { white-space: nowrap; }

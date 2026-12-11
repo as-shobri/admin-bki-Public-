@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengajuan Judul Skripsi – Prodi BKI STAIFA</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-bki sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <img src="assets/logo.png" alt="Logo STAIFA" class="logo" onerror="this.style.display='none'">
+        <span class="lh-sm"><strong>Prodi BKI</strong><br><small class="fw-normal opacity-75">STAI Al Falah Pamekasan</small></span>
+      </a>
+      <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-house me-1"></i> Beranda</a>
+    </div>
+  </nav>
+
+  <!-- ===== JUDUL HALAMAN ===== -->
+  <header class="hero text-white">
+    <div class="container py-4">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2 small">
+          <li class="breadcrumb-item"><a href="index.html" class="text-white-50">Beranda</a></li>
+          <li class="breadcrumb-item active text-white" aria-current="page">Pengajuan Judul</li>
+        </ol>
+      </nav>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-journal-text me-2"></i>Pengajuan Judul Skripsi</h1>
+      <p class="opacity-75 mb-0">Ajukan dua alternatif judul. Kaprodi akan memilih dan menetapkan salah satunya.</p>
+    </div>
+  </header>
+
+  <main class="container py-4 konten-naik">
+    <!-- Tab: Ajukan / Cek Status -->
+    <ul class="nav nav-pills mb-3 gap-2" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabAjukan" type="button">
+        <i class="bi bi-pencil-square me-1"></i> Ajukan Judul</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabStatus" type="button">
+        <i class="bi bi-search me-1"></i> Cek Status</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- ===== TAB AJUKAN ===== -->
+      <div class="tab-pane fade show active" id="tabAjukan">
+        <form id="formJudul" class="needs-validation" novalidate>
+
+          <!-- Data mahasiswa -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+              <h5 class="fw-bold text-bki mb-3"><span class="nomor-bagian">1</span> Data Mahasiswa</h5>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="nama">Nama Lengkap *</label>
+                  <input type="text" class="form-control" id="nama" name="nama" required>
+                  <div class="invalid-feedback">Nama wajib diisi.</div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label" for="nim">NIM *</label>
+                  <input type="text" class="form-control" id="nim" name="nim" inputmode="numeric" pattern="[0-9]{5,20}" required>
+                  <div class="invalid-feedback">NIM hanya angka (min. 5 digit).</div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label" for="semester">Semester *</label>
+                  <select class="form-select" id="semester" name="semester" required>
+                    <option value="">Pilih…</option>
+                    <option>5</option><option>6</option><option>7</option><option>8</option><option>9 ke atas</option>
+                  </select>
+                  <div class="invalid-feedback">Pilih semester.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="hp">No. WhatsApp *</label>
+                  <input type="tel" class="form-control" id="hp" name="hp" placeholder="08xxxxxxxxxx" pattern="0[0-9]{9,13}" required>
+                  <div class="invalid-feedback">Contoh: 081234567890</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="email">Email</label>
+                  <input type="email" class="form-control" id="email" name="email" placeholder="opsional">
+                  <div class="invalid-feedback">Format email tidak valid.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alternatif judul 1 & 2 dibuat oleh js/judul.js -->
+          <div id="wadahAlternatif"></div>
+
+          <!-- Usulan pembimbing -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+              <h5 class="fw-bold text-bki mb-3"><span class="nomor-bagian">4</span> Usulan Dosen Pembimbing</h5>
+              <input type="text" class="form-control" id="pembimbing" name="pembimbing" placeholder="Opsional – keputusan akhir oleh Kaprodi">
+            </div>
+          </div>
+
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="pernyataan" required>
+            <label class="form-check-label small" for="pernyataan">
+              Saya menyatakan judul yang saya ajukan adalah gagasan sendiri dan belum pernah diteliti dengan fokus yang sama di Prodi BKI STAIFA.
+            </label>
+            <div class="invalid-feedback">Centang pernyataan ini untuk melanjutkan.</div>
+          </div>
+
+          <button type="submit" class="btn btn-bki btn-lg px-4" id="tombolKirim">
+            <i class="bi bi-send me-1"></i> Kirim Pengajuan
+          </button>
+        </form>
+      </div>
+
+      <!-- ===== TAB CEK STATUS ===== -->
+      <div class="tab-pane fade" id="tabStatus">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <form id="formCek" class="row g-2 align-items-end mb-3">
+              <div class="col-sm-8 col-md-5">
+                <label class="form-label" for="cekNim">Masukkan NIM</label>
+                <input type="text" class="form-control" id="cekNim" inputmode="numeric" required>
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-bki" type="submit"><i class="bi bi-search me-1"></i> Cek</button>
+              </div>
+            </form>
+            <div id="hasilCek" class="text-muted small">Status pengajuan Anda akan tampil di sini.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== MODAL BERHASIL ===== -->
+  <div class="modal fade" id="modalBerhasil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-4">
+        <div class="display-4 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+        <h5 class="fw-bold">Pengajuan Terkirim</h5>
+        <p class="text-muted mb-1">Nomor pengajuan Anda:</p>
+        <p class="fs-5 fw-bold text-bki" id="nomorPengajuan">-</p>
+        <p class="small text-muted">Simpan nomor ini. Cek status secara berkala melalui tab <b>Cek Status</b> dengan NIM Anda.</p>
+        <button class="btn btn-bki" data-bs-dismiss="modal">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-bki-dark text-white py-3 mt-5">
+    <p class="text-center small opacity-50 mb-0">&copy; <span id="tahun"></span> Prodi BKI STAI Al Falah Pamekasan</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/judul.js"></script>
+</body>
+</html>
